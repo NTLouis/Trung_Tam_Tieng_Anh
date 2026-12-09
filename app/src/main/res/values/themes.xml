@@ -1,0 +1,29 @@
+<resources xmlns:tools="http://schemas.android.com/tools">
+    <!-- Base application theme. -->
+    <style name="Base.Theme.Trung_Tam_Tieng_Anh" parent="Theme.AppCompat.Light.NoActionBar">
+        <!-- Customize your light theme here. -->
+        <!-- <item name="colorPrimary">@color/my_light_primary</item> -->
+    </style>
+
+    <!--
+        Luôn dùng theme SÁNG (Light), không theo chế độ tối của máy.
+        Các layout đều để cứng nền sáng (#F5F5F5, #FFFFFF); nếu dùng DayNight thì khi máy bật
+        dark mode, chữ gợi ý / viền ô nhập / chữ trong Spinner chuyển sang màu sáng -> gần như vô hình.
+    -->
+    <style name="Theme.Trung_Tam_Tieng_Anh" parent="Theme.MaterialComponents.Light.NoActionBar">
+        <item name="colorPrimary">#1976D2</item>
+        <item name="colorPrimaryVariant">#1565C0</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#1976D2</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+    </style>
+
+    <!-- Theme có ActionBar (xanh) cho các màn con: hiện tiêu đề + nút back -->
+    <style name="Theme.Trung_Tam_Tieng_Anh.ActionBar" parent="Theme.MaterialComponents.Light.DarkActionBar">
+        <item name="colorPrimary">#1976D2</item>
+        <item name="colorPrimaryVariant">#1565C0</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSecondary">#1976D2</item>
+        <item name="colorOnSecondary">#FFFFFF</item>
+    </style>
+</resources>

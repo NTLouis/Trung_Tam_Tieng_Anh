@@ -1,0 +1,22 @@
+# Android Studio / IntelliJ
+*.iml
+.idea/
+
+# Gradle
+.gradle/
+build/
+/captures
+.externalNativeBuild
+.cxx
+
+# Cấu hình riêng từng máy (đường dẫn Android SDK)
+local.properties
+
+# File build / nén
+*.apk
+*.aab
+*.zip
+
+# Hệ điều hành
+.DS_Store
+Thumbs.db

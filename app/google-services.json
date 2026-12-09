@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "924269817324",
+    "project_id": "trung-tam-tieng-anh",
+    "storage_bucket": "trung-tam-tieng-anh.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:924269817324:android:5bbfd6d4b763d780cf24c9",
+        "android_client_info": {
+          "package_name": "com.example.trung_tam_tieng_anh"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyD7n_f8MZ_0-UtPZ5j_kwZdbK56vhShXqw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,74 @@
+rules_version = '2';
+
+// Luật bảo mật Firestore theo vai trò cho ứng dụng Quản lý Trung tâm Ngoại ngữ.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    // Vai trò đọc từ users/{uid}. get() trong rules không bị chặn bởi luật read.
+    function userRole() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role;
+    }
+    function isAdmin()   { return isSignedIn() && userRole() == 'admin'; }
+    function isTeacher() { return isSignedIn() && userRole() == 'teacher'; }
+    function isStudent() { return isSignedIn() && userRole() == 'student'; }
+
+    // Học viên có sở hữu bản ghi (grade/attendance) này không:
+    // so uid đăng nhập với uid trên hồ sơ students/{studentId}.
+    function studentOwnsByStudentId(sid) {
+      return get(/databases/$(database)/documents/students/$(sid)).data.uid == request.auth.uid;
+    }
+
+    // Tài khoản + vai trò
+    match /users/{uid} {
+      allow read: if isSignedIn() && (request.auth.uid == uid || isAdmin());
+      allow create, delete: if isAdmin();
+      // Admin sửa thoải mái; người dùng chỉ được tự sửa doc của mình VÀ không được đổi role
+      allow update: if isAdmin()
+        || (request.auth.uid == uid && request.resource.data.role == resource.data.role);
+    }
+
+    // Hồ sơ học viên: admin & giáo viên đọc; học viên chỉ đọc hồ sơ của chính mình; chỉ admin ghi
+    match /students/{id} {
+      allow read: if isAdmin() || isTeacher()
+        || (isStudent() && resource.data.uid == request.auth.uid);
+      allow write: if isAdmin();
+    }
+
+    // Danh mục / hồ sơ giáo viên: mọi người đã đăng nhập đọc được; chỉ admin ghi
+    match /teachers/{id} { allow read: if isSignedIn(); allow write: if isAdmin(); }
+    match /subjects/{id} { allow read: if isSignedIn(); allow write: if isAdmin(); }
+    match /courses/{id}  { allow read: if isSignedIn(); allow write: if isAdmin(); }
+    match /classes/{id}  { allow read: if isSignedIn(); allow write: if isAdmin(); }
+
+    // Điểm & điểm danh: admin/giáo viên ghi & đọc; học viên chỉ đọc bản ghi của mình
+    match /grades/{id} {
+      allow read: if isAdmin() || isTeacher()
+        || (isStudent() && studentOwnsByStudentId(resource.data.studentId));
+      allow write: if isAdmin() || isTeacher();
+    }
+    match /attendance/{id} {
+      allow read: if isAdmin() || isTeacher()
+        || (isStudent() && studentOwnsByStudentId(resource.data.studentId));
+      allow write: if isAdmin() || isTeacher();
+    }
+
+    // Bài tập: mọi người đã đăng nhập đọc được; chỉ admin/giáo viên tạo/sửa/xóa
+    match /assignments/{id} {
+      allow read: if isSignedIn();
+      allow write: if isAdmin() || isTeacher();
+    }
+
+    // Bài nộp: admin/giáo viên đọc & sửa; học viên chỉ đọc & nộp bài của chính mình
+    match /submissions/{id} {
+      allow read: if isAdmin() || isTeacher()
+        || (isStudent() && studentOwnsByStudentId(resource.data.studentId));
+      allow create, update: if isAdmin() || isTeacher()
+        || (isStudent() && studentOwnsByStudentId(request.resource.data.studentId));
+      allow delete: if isAdmin() || isTeacher();
+    }
+  }
+}
