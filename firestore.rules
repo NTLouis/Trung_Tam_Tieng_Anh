@@ -16,6 +16,15 @@ service cloud.firestore {
     function isTeacher() { return isSignedIn() && userRole() == 'teacher'; }
     function isStudent() { return isSignedIn() && userRole() == 'student'; }
 
+    // Tài khoản hợp lệ của hệ thống: đã đăng nhập VÀ có hồ sơ vai trò users/{uid} do admin cấp.
+    // Chặn trường hợp người lạ tự đăng ký tài khoản Firebase Auth (bằng API key công khai)
+    // rồi đọc dữ liệu: tài khoản tự đăng ký không có document users nên không có vai trò.
+    function hasRole() {
+      return isSignedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && userRole() in ['admin', 'teacher', 'student'];
+    }
+
     // Học viên có sở hữu bản ghi (grade/attendance) này không:
     // so uid đăng nhập với uid trên hồ sơ students/{studentId}.
     function studentOwnsByStudentId(sid) {
@@ -38,11 +47,11 @@ service cloud.firestore {
       allow write: if isAdmin();
     }
 
-    // Danh mục / hồ sơ giáo viên: mọi người đã đăng nhập đọc được; chỉ admin ghi
-    match /teachers/{id} { allow read: if isSignedIn(); allow write: if isAdmin(); }
-    match /subjects/{id} { allow read: if isSignedIn(); allow write: if isAdmin(); }
-    match /courses/{id}  { allow read: if isSignedIn(); allow write: if isAdmin(); }
-    match /classes/{id}  { allow read: if isSignedIn(); allow write: if isAdmin(); }
+    // Danh mục / hồ sơ giáo viên: mọi tài khoản có vai trò đọc được; chỉ admin ghi
+    match /teachers/{id} { allow read: if hasRole(); allow write: if isAdmin(); }
+    match /subjects/{id} { allow read: if hasRole(); allow write: if isAdmin(); }
+    match /courses/{id}  { allow read: if hasRole(); allow write: if isAdmin(); }
+    match /classes/{id}  { allow read: if hasRole(); allow write: if isAdmin(); }
 
     // Điểm & điểm danh: admin/giáo viên ghi & đọc; học viên chỉ đọc bản ghi của mình
     match /grades/{id} {
@@ -56,9 +65,9 @@ service cloud.firestore {
       allow write: if isAdmin() || isTeacher();
     }
 
-    // Bài tập: mọi người đã đăng nhập đọc được; chỉ admin/giáo viên tạo/sửa/xóa
+    // Bài tập: mọi tài khoản có vai trò đọc được; chỉ admin/giáo viên tạo/sửa/xóa
     match /assignments/{id} {
-      allow read: if isSignedIn();
+      allow read: if hasRole();
       allow write: if isAdmin() || isTeacher();
     }
 
